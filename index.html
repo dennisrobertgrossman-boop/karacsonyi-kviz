@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Karácsonyi kvíz</title>
+<meta name="claude:search" content="Kahoot-szerű, többszereplős karácsonyi kvízjáték kollégáknak. A kvízmester kivetíti a kérdéseket, a játékosok a telefonjukon beírják a nevüket, és időre válaszolnak feleletválasztós, igaz–hamis és tippelős kérdésekre. Gyorsaságért több pont jár, minden kérdés után ranglista és egy karácsonyi érdekesség jelenik meg. Sötétzöld, fenyőfás, karácsonyi hangulatú felület.">
+<style>
+/* VOICE: vidám irodai partijáték, nagy betűk, gyors olvashatóság kivetítőn és telefonon
+   IDEA: kvízműsor-stúdió egy karácsonyfa alatt; a csatlakozók díszgömbként kerülnek a fára
+   PICTURE: a várakozó képernyőn a fa, amely a játékosokkal díszül; játék közben a négy színes válaszcsempe és a visszaszámláló gyűrű
+   COLOUR and TYPE: éjszakai fenyőzöld alap, áfonyapiros, arany és jégkék kiemelés; Segoe UI mindenhol
+   LAYOUT: egy fókuszált képernyő fázisonként; 600px alatt egymás alá rendezve */
+:root{color-scheme:dark;--bg:#0b3327;--p1:#11463a;--p2:#185a49;--ink:#f6f4ee;--mut:#b9cfc5;--red:#d7263d;--grn:#2e8b57;--gold:#f2c14e;--blue:#2b78b8;--ice:#9fd6f0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Segoe UI","Segoe UI Variable",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{line-height:1.08;text-wrap:balance;margin:0}
+button,input{font:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:10px 20px;font-weight:600}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+button:disabled{opacity:.45;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:center;gap:12px;padding:12px max(4vw,16px);border-bottom:1px solid #ffffff1a}
+.top b{font-size:17px}.top .sp{flex:1}
+.dot{width:10px;height:10px;border-radius:50%;background:#7a8c85}.dot.on{background:#5fd38a}
+.st{font-size:14px;color:var(--mut)}
+main{padding:clamp(18px,3.5vw,48px) max(4vw,16px);max-width:1240px;margin:0 auto}
+.btn{background:var(--gold);color:#1b1405}.btn.red{background:var(--red);color:#fff}.btn.ghost{background:transparent;color:var(--ink);border:2px solid #ffffff40}
+.big{font-size:20px;min-height:58px;padding:12px 28px}
+.lead{color:var(--mut);font-size:18px;max-width:60ch}
+.card{background:var(--p1);border-radius:22px;padding:clamp(18px,3vw,32px)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.note{font-size:14px;color:var(--mut)}
+.warn{background:#5a1a22;border-radius:14px;padding:12px 16px;margin-bottom:16px;font-size:15px}
+</style>
+<header class="top"><svg width="26" height="30" viewBox="0 0 26 30" aria-hidden="true"><polygon points="13,1 15,6 20,6 16,9 18,14 13,11 8,14 10,9 6,6 11,6" fill="#f2c14e"/><polygon points="13,8 25,26 1,26" fill="#2e8b57"/><rect x="11" y="26" width="4" height="4" fill="#8a5a2b"/></svg><b>Karácsonyi kvíz</b><span class="sp"></span><span class="st" id="st">Kapcsolódás…</span><span class="dot" id="dot"></span></header>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(34px,5vw,52px)}
+.steps{margin:18px 0 24px;padding:0;list-style:none;display:grid;gap:10px}
+.steps li{display:flex;gap:12px;align-items:baseline;font-size:19px}
+.steps li span{flex:none;width:32px;height:32px;border-radius:50%;background:var(--red);display:grid;place-items:center;font-weight:700;font-size:16px}
+.tree{width:100%;max-width:420px;margin:0 auto;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{background:var(--p2);padding:6px 14px;border-radius:999px;font-size:16px}
+.cnt{font-size:clamp(30px,4vw,44px);font-weight:700;color:var(--gold)}
+@media(max-width:700px){.hero{grid-template-columns:1fr}}
+</style>
+<main id="app">
+  <section class="hero">
+    <div><h1>Karácsonyi kvíz</h1><p class="lead">Az oldal betöltése folyamatban…</p></div>
+    <svg class="tree" viewBox="0 0 300 340" aria-hidden="true"><polygon points="150,30 260,300 40,300" fill="#2e8b57"/><rect x="135" y="300" width="30" height="34" fill="#8a5a2b"/></svg>
+  </section>
+</main>
+
+<style>
+.qhead{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:18px;color:var(--mut);font-size:17px}
+.qt{font-size:clamp(26px,3.6vw,44px);margin-bottom:24px}
+.qbox{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:start}
+.ring{width:120px;height:120px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:40px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tile{display:flex;align-items:center;gap:14px;border-radius:18px;padding:18px 20px;font-size:clamp(18px,2.2vw,26px);font-weight:600;color:#fff;text-align:left;min-height:84px;position:relative;width:100%}
+.tile svg{flex:none;width:34px;height:34px}
+.t0{background:var(--red)}.t1{background:var(--grn)}.t2{background:var(--gold);color:#1b1405}.t3{background:var(--blue)}
+.tile.dim{opacity:.28}.tile.win{outline:5px solid #fff;outline-offset:-5px}
+.tile .n{margin-left:auto;font-size:20px;background:#0003;border-radius:999px;padding:2px 12px}
+.typed{background:var(--p1);border-radius:18px;padding:26px;font-size:22px;text-align:center}
+.fact{background:var(--p2);border-left:6px solid var(--gold);border-radius:14px;padding:16px 20px;margin-top:18px;font-size:18px}
+.fact b{color:var(--gold)}
+.lb{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.lb li{display:flex;gap:12px;align-items:center;background:var(--p1);border-radius:12px;padding:10px 14px;font-size:18px}
+.lb li i{font-style:normal;width:28px;color:var(--gold);font-weight:700}
+.lb li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb li em{font-style:normal;color:var(--ice);font-size:15px;white-space:nowrap}
+.lb li b{white-space:nowrap}
+.cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;margin-top:20px}
+@media(max-width:760px){.qbox,.cols,.tiles{grid-template-columns:1fr}.ring{width:90px;height:90px;justify-self:end}.ring b{font-size:30px}}
+</style>
+
+<style>
+.pl{max-width:560px;margin:0 auto}
+.pl h2{font-size:clamp(26px,6vw,34px);margin-bottom:14px}
+.inp{width:100%;font-size:20px;padding:14px 16px;border-radius:14px;border:2px solid #ffffff40;background:#0006;color:var(--ink);margin:10px 0 14px}
+.bar{height:10px;border-radius:99px;background:#ffffff22;overflow:hidden;margin:6px 0 16px}
+.bar i{display:block;height:100%;background:var(--gold);width:100%}
+.res{font-size:clamp(34px,8vw,48px);font-weight:700;margin:6px 0}
+.ok{color:#7be29b}.no{color:#ff8a96}
+.pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:end;max-width:720px;margin:24px auto 10px;height:340px}
+.pc{display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.pn{text-align:center;margin-bottom:10px;animation:fadein .6s calc(var(--d) + .5s) both}
+.pn b{display:block;font-size:clamp(17px,2.4vw,24px);overflow-wrap:anywhere;line-height:1.15}
+.pn span{color:var(--mut);font-size:16px}
+.pcol{border-radius:16px 16px 0 0;display:grid;place-items:start center;padding-top:12px;font-size:clamp(34px,5vw,52px);font-weight:700;color:#1b1405;transform-origin:bottom;animation:rise .9s cubic-bezier(.2,.8,.2,1) var(--d) both}
+.gold{background:linear-gradient(#ffd977,#e0a82e)}.silver{background:linear-gradient(#eef2f3,#aebcc2)}.bronze{background:linear-gradient(#e7a873,#b46f37)}
+.after{max-width:640px;margin:18px auto 0;animation:fadein .8s 5.4s both}
+.after h3{margin-bottom:10px}
+.pwait{animation:fadeout .3s 4.4s both}.pres{animation:fadein .6s 4.6s both}
+.conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+.conf i{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:fall linear both}
+@keyframes rise{from{transform:scaleY(0)}}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}}
+@keyframes fadeout{to{opacity:0;height:0;margin:0}}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){.conf,.pwait{display:none}}
+@media(max-width:600px){.pod{height:290px;gap:8px}}
+.pick{background:var(--p2);color:var(--ink);border-radius:999px;min-height:44px;padding:6px 16px;font-size:17px;font-weight:600}
+.pick small{font-weight:400;color:var(--mut);margin-left:6px;font-size:15px}
+.pick[aria-pressed=true]{background:var(--gold);color:#1b1405}.pick[aria-pressed=true] small{color:#3d2f0c}
+.num{width:130px;font-size:22px;padding:10px 12px;border-radius:12px;border:2px solid #ffffff40;background:#0006;color:var(--ink)}
+.modal{position:fixed;inset:0;background:#000a;display:grid;place-items:center;padding:16px;z-index:9}
+.modal .card{max-width:440px}
+</style>
+<div id="modal"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const QUIZ=[{title:'1. blokk · ELTE PPK Életvezetési Tanácsadó',qs:[
+{id:'et1',type:'mc',dur:20,text:'Melyik évben indult újra az ELTE PPK Életvezetési Tanácsadó (ÉT)?',opts:['2016','2010','2015','2002'],ok:2},
+{id:'et2',type:'num',mode:'guess',unit:'fő',ans:462,dur:25,text:'Hány ELTE-polgár jelentkezett be idén hozzánk, az ÉT-be?'},
+{id:'et3',type:'num',mode:'guess',unit:'ország',ans:41,dur:25,text:'Hány különböző országból jelentkeztek be idén hozzánk?'},
+{id:'et4',type:'num',mode:'guess',unit:'pszichológus',dur:25,text:'Hány pszichológus dolgozott már valaha az ÉT-ben?'},
+{id:'et5',type:'num',mode:'guess',unit:'°C',ans:15,dur:25,text:'Mennyi volt idén a leghidegebb mért hőmérséklet a Testnevelési Egyetemen?'}
+]},
+{title:'2. blokk · Karácsonyi érdekességek',qs:[
+{id:'b1q1',type:'mc',dur:20,text:'Japánban sok család karácsonykor egy amerikai gyorsétteremlánc sült csirkéjét eszi. Melyik ez a lánc?',opts:['McDonald’s','Kentucky Fried Chicken (KFC)','Burger King','Subway'],ok:1,fact:'A Kentucky Fried Chicken (KFC) japán hálózata 1974-ben indította „Kentucky karácsonyra!” (Kurisumasu ni wa kentakkii!) kampányát. Azóta a karácsonyi csirkés vödör országos szokás.'},
+{id:'b1q2',type:'mc',dur:20,text:'Melyik ország ajándékozza minden évben a londoni Trafalgar téri óriás karácsonyfát?',opts:['Svédország','Dánia','Norvégia','Finnország'],ok:2,fact:'Oslo városa 1947 óta küld minden évben egy lucfenyőt Londonnak, köszönetként a második világháború alatti brit támogatásért.'},
+{id:'b1q3',type:'tf',dur:15,text:'Igaz vagy hamis? A piros ruhás Mikulás figuráját a Coca-Cola reklámjai találták ki.',opts:['Igaz','Hamis'],ok:1,fact:'Hamis. A Coca-Cola 1931-ben kérte fel Haddon Sundblom illusztrátort a reklámfigura megfestésére, ez sokat formált a mai Mikulás-képen, de piros ruhás ábrázolások már korábban is léteztek.'},
+{id:'b1q4',type:'mc',dur:20,text:'Melyik dal hangzott el elsőként a világűrben, 1965 decemberében, a Gemini 6A küldetés során?',opts:['Csendes éj','White Christmas','Rudolph, the Red-Nosed Reindeer','Jingle Bells'],ok:3,fact:'Wally Schirra és Tom Stafford becsempészett szájharmonikán és csengőkön játszotta el. A Guinness-rekordok könyve szerint ez az első űrben elhangzott dal.'},
+{id:'b1q5',type:'mc',dur:20,text:'Melyik évben volt a híres első világháborús „karácsonyi fegyverszünet”, amikor a lövészárkok között ajándékot cseréltek, sőt focizni is kezdtek?',opts:['1914','1916','1912','1918'],ok:0,fact:'1914 karácsonya körül a nyugati fronton nem hivatalos, spontán tűzszünetek alakultak ki: a katonák énekeltek, ajándékot cseréltek, és több beszámoló szerint labdát is rúgtak a senki földjén.'},
+{id:'b1q6',type:'mc',dur:20,text:'Honnan származik eredetileg a mikulásvirág?',opts:['Finnország','Kína','Mexikó','Dél-Afrika'],ok:2,fact:'Mexikóban és Közép-Amerikában őshonos. Angol nevét (poinsettia) Joel Roberts Poinsettről, az Egyesült Államok első mexikói követéről kapta, aki az 1820-as években vitte haza.'},
+{id:'b1q7',type:'mc',dur:20,text:'A hagyomány szerint ki állította az első karácsonyfát Magyarországon?',opts:['Széchenyi István','Brunszvik Teréz','Erzsébet királyné','Kossuth Lajos'],ok:1,fact:'A hagyomány szerint Brunszvik Teréz grófnő, az első magyarországi óvoda alapítója, 1824-ben. A források az évben és a helyszínben eltérnek: egyes leírások 1828-at és a budai Angyalkertet említik.'},
+{id:'b1q8',type:'mc',dur:20,text:'A „Reszkessetek, betörők!” (1990) című filmben melyik városba utazik a család karácsonyra – Kevin nélkül?',opts:['London','Róma','New York','Párizs'],ok:3,fact:'A McCallister család Chicagóból Párizsba repül, Kevint pedig véletlenül otthon felejtik. Kevint Macaulay Culkin alakítja.'},
+{id:'b1q9',type:'mc',dur:20,text:'Rudolf, a piros orrú rénszarvas 1939-ben született. Eredetileg mihez írták a történetét?',opts:['Egy Disney-rajzfilmhez','Egy Coca-Cola-reklámhoz','Egy chicagói áruház ajándék reklámfüzetéhez','Egy rádiós mesejátékhoz'],ok:2,fact:'Robert L. May, a Montgomery Ward áruházlánc reklámszövegírója írta a vásárlóknak ingyen osztott füzethez. 1939 karácsonyán több mint kétmillió példányt osztottak ki.'},
+{id:'b1q10',type:'tf',dur:15,text:'Igaz vagy hamis? A 17. századi Angliában a parlament évekre eltörölte a karácsony ünnepét.',opts:['Igaz','Hamis'],ok:0,fact:'Igaz. Az angol parlament 1647 júniusában rendelettel eltörölte a karácsony, a húsvét és a pünkösd ünnepét. A karácsony a monarchia 1660-as visszaállításával tért vissza.'}
+]},
+{title:'3. blokk · Hányan vagyunk?',qs:[{id:'b2q1',type:'num',dur:20,text:'Hány ember jár biciklivel dolgozni?'},
+{id:'b2q2',type:'num',dur:20,text:'Hány embernek van háziállata?'},
+{id:'b2q3',type:'num',dur:20,text:'Hány ember vegetáriánus?'},
+{id:'b2q4',type:'num',dur:20,text:'Hány embernek van már felállítva a karácsonyfája?'},
+{id:'b2q5',type:'num',dur:20,text:'Hány ember beszél kettőnél több nyelvet?'},
+{id:'b2q6',type:'num',dur:20,text:'Hány ember futott már félmaratont vagy hosszabb távot?'},
+{id:'b2q7',type:'num',dur:20,text:'Hány ember süt maga bejglit?'},
+{id:'b2q8',type:'num',dur:20,text:'Hány ember néz még élő adásban televíziót?'},
+{id:'b2q9',type:'num',dur:20,text:'Hány ember olvasott el idén legalább öt könyvet?'},
+{id:'b2q10',type:'num',dur:20,text:'Hány ember kel fel hat óra előtt?'},
+{id:'b2q11',type:'num',dur:20,text:'Hány ember jár rendszeresen uszodába?'}]}];
+
+const SH=['<svg viewBox="0 0 34 34"><polygon points="17,2 21,13 32,13 23,20 26,31 17,24 8,31 11,20 2,13 13,13" fill="currentColor"/></svg>','<svg viewBox="0 0 34 34"><polygon points="17,3 31,30 3,30" fill="currentColor"/></svg>','<svg viewBox="0 0 34 34"><circle cx="17" cy="18" r="13" fill="currentColor"/><rect x="14" y="2" width="6" height="5" fill="currentColor"/></svg>','<svg viewBox="0 0 34 34"><polygon points="17,2 32,17 17,32 2,17" fill="currentColor"/></svg>'];
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+function lev(a,b){const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]}
+function correct(q,v){if(q.type!=='text')return v===q.ok;const n=norm(v);if(!n)return false;if(q.num)return n===norm(q.acc[0]);return q.acc.some(a=>{const x=norm(a);return n===x||(x.length>=4&&n.startsWith(x))||(x.length>=5&&lev(n.slice(0,x.length+1),x)<=1)})}
+const Q=(b,q)=>QUIZ[b]?.qs[q];
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const rid=()=>Math.random().toString(36).slice(2,10);
+
+let db=null,room=null,cid=null,owner=false,role=null,off=0;const now=()=>Date.now()+off;
+let S=null,seen=-1,dbP={},peerP={},wq=Promise.resolve(),tick=null,lastKey='';
+let me=ls.get('xq-me')||{name:'',gid:null,ans:{}};
+let loc={qid:null,deadline:0};
+
+function setStatus(t,on){$('#st').textContent=t;$('#dot').className='dot'+(on?' on':'')}
+function modal(html){$('#modal').innerHTML=html?'<div class="modal"><div class="card">'+html+'</div></div>':''}
+
+/* ---------- közös: állapot fogadása ---------- */
+function rankOf(id){const arr=Object.entries(S?.sc||{}).sort((a,b)=>b[1].t-a[1].t);return {i:arr.findIndex(e=>e[0]===id)+1,n:arr.length,arr}}
+function board(n){return '<ol class="lb">'+rankOf('').arr.slice(0,n).map(([k,v],i)=>'<li><i>'+(i+1)+'.</i><span>'+esc(v.n||'Játékos')+'</span>'+(S.ph==='rev'&&v.g?'<em>+'+v.g+'</em>':'')+'<b>'+v.t+'</b></li>').join('')+'</ol>'}
+
+function ranking(by){return Object.entries(S?.sc||{}).map(([k,v])=>({k,n:v.n||'Játékos',p:by==='b'?(S.bp?.[k]||0):v.t,t:v.t})).sort((a,b)=>b.p-a.p)}
+function podiumHtml(r){const H=['62%','46%','34%'],D=[4.2,2.4,0.8],C=['gold','silver','bronze'];return '<div class="pod">'+[1,0,2].map(i=>{const e=r[i];if(!e)return '<div class="pc"></div>';return '<div class="pc" style="--d:'+D[i]+'s"><div class="pn"><b>'+esc(e.n)+'</b><span>'+e.p+' pont</span></div><div class="pcol '+C[i]+'" style="height:'+H[i]+'">'+(i+1)+'</div></div>'}).join('')+'</div>'}
+function confetti(){const c=['#d7263d','#f2c14e','#9fd6f0','#f6f4ee','#5fd38a'];let s='<div class="conf" aria-hidden="true">';for(let i=0;i<46;i++)s+='<i style="left:'+(Math.random()*100).toFixed(1)+'%;background:'+c[i%5]+';animation-delay:'+(4.6+Math.random()*1.6).toFixed(2)+'s;animation-duration:'+(2.6+Math.random()*2).toFixed(2)+'s"></i>';return s+'</div>'}
+function rankTable(r,multi){return '<ol class="lb">'+r.map((e,i)=>'<li><i>'+(i+1)+'.</i><span>'+esc(e.n)+'</span>'+(multi?'<em>összesen '+e.t+'</em>':'')+'<b>'+e.p+' pont</b></li>').join('')+'</ol>'}
+
+/* ---------- kvízmester ---------- */
+function players(){const m={};const add=(src)=>{for(const[k,p]of Object.entries(src)){if(!p||p.gid!==S.gid||!p.name)continue;m[k]=m[k]||{n:p.name,ans:{}};Object.assign(m[k].ans,p.ans||{})}};add(dbP);add(peerP);return m}
+function push(){S.seq=(S.seq||0)+1;seen=S.seq;const copy=JSON.parse(JSON.stringify(S));if(db)db.child('state').set(copy).catch(e=>setStatus('Mentési hiba',false));renderHost()}
+function emitState(){return;const c=JSON.parse(JSON.stringify(S));if(c.ph==='q')c.rem=Math.max(0,c.endsAt-Date.now());let j=JSON.stringify(c);if(j.length>3800){for(const v of Object.values(c.sc||{}))delete v.n;}room.emit('st',c).catch(()=>{})}
+function joinUrl(){return location.href.split('#')[0]}
+function fresh(seq){return {seq:seq||0,gid:rid(),ph:'lobby',b:0,q:0,sc:{}}}
+function startQ(b,q){const o=Q(b,q);if(q===0)S.bp={};S.act=null;S.ph='q';S.b=b;S.q=q;S.dur=o.dur;S.endsAt=now()+o.dur*1000;S.cnt=null;push();runTick()}
+function runTick(){clearInterval(tick);tick=setInterval(()=>{if(!S||S.ph!=='q'){clearInterval(tick);return}const left=Math.max(0,S.endsAt-now());const el=$('#ring');if(el)drawRing(el,left,S.dur*1000);const P=players(),o=Q(S.b,S.q),n=Object.keys(P).length,a=Object.values(P).filter(p=>p.ans[o.id]).length;const ac=$('#acnt');if(ac)ac.textContent=a+' / '+n+' válasz';if(now()>S.endsAt+1200||(n>0&&a>=n))endQ()},200)}
+function endQ(){if(S.ph!=='q')return;clearInterval(tick);if(Q(S.b,S.q).type==='num'){S.ph='hands';push()}else reveal()}
+function award(act,sel,pts){const o=Q(S.b,S.q),P=players();for(const[k,p]of Object.entries(P)){const prev=S.sc[k]||{t:0},on=sel.has(k),g=on?pts:0;S.sc[k]={n:p.n,t:prev.t+g,g,ok:on?1:(p.ans[o.id]?0:-1)};S.bp=S.bp||{};S.bp[k]=(S.bp[k]||0)+g}S.act=act;S.ph='rev';push()}
+function drawRing(el,left,tot){const f=left/tot;el.innerHTML='<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#ffffff22" stroke-width="12"/><circle cx="60" cy="60" r="52" fill="none" stroke="'+(f<.25?'#d7263d':'#f2c14e')+'" stroke-width="12" stroke-linecap="round" stroke-dasharray="'+(326.7*f)+' 999"/></svg><b>'+Math.ceil(left/1000)+'</b>'}
+function reveal(){clearInterval(tick);const o=Q(S.b,S.q),P=players(),D=o.dur*1000;S.cnt=o.opts?o.opts.map(()=>0):[0];for(const[k,p]of Object.entries(P)){const a=p.ans[o.id];const prev=S.sc[k]||{t:0};let ok=-1,g=0;if(a){ok=correct(o,a.v)?1:0;if(ok)g=Math.round(1000-500*Math.min(Math.max(a.ms,0),D)/D);if(o.opts&&typeof a.v==='number'&&S.cnt[a.v]!=null)S.cnt[a.v]++;if(!o.opts&&ok)S.cnt[0]++}S.sc[k]={n:p.n,t:prev.t+g,g,ok};S.bp=S.bp||{};S.bp[k]=(S.bp[k]||0)+g}S.ph='rev';push()}
+function next(){const blk=QUIZ[S.b];if(S.q+1<blk.qs.length)startQ(S.b,S.q+1);else{S.ph='bend';push()}}
+
+function treeSvg(n){let s='<svg class="tree" viewBox="0 0 300 340" role="img" aria-label="Karácsonyfa, minden csatlakozó egy díszgömb"><polygon points="150,40 230,150 70,150" fill="#2e8b57"/><polygon points="150,95 250,225 50,225" fill="#277a4c"/><polygon points="150,160 272,300 28,300" fill="#216b42"/><polygon points="150,40 150,300 28,300 150,160 70,150" fill="#ffffff0d"/><rect x="134" y="300" width="32" height="34" rx="3" fill="#8a5a2b"/><polygon points="150,8 157,28 178,28 161,40 168,60 150,48 132,60 139,40 122,28 143,28" fill="#f2c14e"/>';const cols=['#d7263d','#f2c14e','#9fd6f0','#f6f4ee'];for(let i=0;i<Math.min(n,60);i++){const r=Math.floor(i/7),k=i%7;const y=95+((r*37+k*23)%190);const half=(y-40)*0.44;const x=150+((k*53+r*29)%100-50)/50*half*0.85;s+='<circle cx="'+x.toFixed(1)+'" cy="'+y+'" r="9" fill="'+cols[i%4]+'"/><circle cx="'+(x-3).toFixed(1)+'" cy="'+(y-3)+'" r="2.5" fill="#fff8"/>'}return s+'</svg>'}
+
+function renderHost(){if(role!=='host'||!S)return;const P=players(),n=Object.keys(P).length;const warn='';const _w='<div class="warn">Az adatbázis nem érhető el ezen a nézeten, így a játékosok válaszai nem menthetők.</div>';
+if(S.ph==='lobby'){app.innerHTML=warn+'<section class="hero"><div><h1>Karácsonyi kvíz</h1><ol class="steps"><li><span>1</span>Nyisd meg ugyanezt az oldalt a telefonodon.</li><li><span>2</span>Írd be a neved, és csatlakozz.</li><li><span>3</span>Gyorsan válaszolj: a gyorsaság több pontot ér!</li></ol><div class="row" style="align-items:center;gap:18px;margin-bottom:16px"><div id="qr" style="background:#fff;padding:8px;border-radius:12px;line-height:0"></div><div><p class="note" style="margin:0">Csatlakozás:</p><p style="margin:0;font-size:20px;font-weight:700;overflow-wrap:anywhere">'+esc(joinUrl())+'</p></div></div><div class="row"><span class="cnt">'+n+'</span><span class="lead">játékos csatlakozott</span></div><div class="chips">'+Object.values(P).map(p=>'<span class="chip">'+esc(p.n)+'</span>').join('')+'</div><div class="row" style="margin-top:22px"><button class="btn big" id="go">Indítás ▶</button><button class="btn ghost" id="ng">Új játék</button><button class="btn ghost" id="sw">Játékos nézet</button></div><p class="note">'+QUIZ.map(b=>esc(b.title)+' · '+b.qs.length+' kérdés').join('<br>')+'</p></div>'+treeSvg(n)+'</section>';$('#go').onclick=()=>startQ(0,0);try{new QRCode($('#qr'),{text:joinUrl(),width:150,height:150})}catch(e){$('#qr').remove()}}
+else if(S.ph==='q'||S.ph==='rev'){const o=Q(S.b,S.q),rv=S.ph==='rev',tot=QUIZ[S.b].qs.length;let body;
+if(o.opts)body='<div class="tiles">'+o.opts.map((t,i)=>{const c=o.type==='tf'?(i?3:1):i;return '<div class="tile t'+c+(rv?(i===o.ok?' win':' dim'):'')+'">'+SH[c]+'<span>'+esc(t)+'</span>'+(rv?'<span class="n">'+(S.cnt?.[i]||0)+'</span>':'')+'</div>'}).join('')+'</div>';
+else body='<div class="typed">'+(rv?(o.mode==='guess'?'Helyes válasz: ':'Felemelt kezek: ')+'<b style="color:var(--gold)">'+esc(S.act??'–')+(o.unit&&S.act!=null?' '+esc(o.unit):'')+'</b> · '+Object.values(S.sc).filter(v=>v.ok===1).length+' játékos kapott pontot':o.mode==='guess'?'Írd be a tipped a telefonodon'+(o.unit?' ('+esc(o.unit)+')':'')+'! A legközelebbi tipp nyer.':'Tippeld meg a telefonodon: hány kéz lesz a magasban?')+'</div>';
+app.innerHTML=warn+'<div class="qhead"><span>'+esc(QUIZ[S.b].title)+'</span><span>'+(S.q+1)+' / '+tot+'. kérdés</span></div><div class="qbox"><h2 class="qt">'+esc(o.text)+'</h2>'+(rv?'':'<div class="ring" id="ring"></div>')+'</div>'+body+(rv?'<div class="cols"><div class="fact">'+(o.fact?'<b>Tudtad?</b> '+esc(o.fact):'<b>Pontot kapott:</b> '+(Object.values(S.sc).filter(v=>v.ok===1).map(v=>esc(v.n)).join(', ')||'senki'))+'</div><div><h3 style="margin-bottom:10px">Állás</h3>'+board(5)+'</div></div><div class="row" style="margin-top:20px"><button class="btn big" id="nx">'+(S.q+1<tot?'Következő kérdés ▶':'Eredmények ▶')+'</button></div>':'<div class="row" style="margin-top:18px"><span class="lead" id="acnt">0 / '+n+' válasz</span><span class="sp" style="flex:1"></span><button class="btn ghost" id="lk">Lezárás most</button></div>');
+if(rv)$('#nx').onclick=next;else{$('#lk').onclick=endQ;drawRing($('#ring'),Math.max(0,S.endsAt-now()),S.dur*1000);runTick()}}
+else if(S.ph==='hands'){const o=Q(S.b,S.q),tot=QUIZ[S.b].qs.length,list=Object.entries(P).map(([k,p])=>({k,n:p.n,v:p.ans[o.id]?.v})).sort((a,b)=>(a.v??1e9)-(b.v??1e9));const sel=new Set();
+app.innerHTML=warn+'<div class="qhead"><span>'+esc(QUIZ[S.b].title)+'</span><span>'+(S.q+1)+' / '+tot+'. kérdés</span></div><h2 class="qt">'+esc(o.text)+'</h2><div class="typed" style="margin-bottom:18px">'+(o.mode==='guess'?'Lássuk, ki járt a legközelebb!':'Kézfeltartás! Emelje fel a kezét, akire igaz.')+'</div><div class="card"><div class="row"><label for="act">'+(o.mode==='guess'?'Helyes válasz'+(o.unit?' ('+esc(o.unit)+')':''):'Felemelt kezek száma')+'</label><input class="num" id="act" type="number" step="any"><button class="btn ghost" id="ex">Pontos tippek kijelölése</button><button class="btn ghost" id="cl">Legközelebbi tippek</button><label for="pts">Pont / fő</label><select class="num" id="pts"><option>1000</option><option>750</option><option>500</option><option>250</option></select></div><div class="chips" id="pl">'+(list.length?list.map(e=>'<button class="pick" aria-pressed="false" data-k="'+esc(e.k)+'">'+esc(e.n)+'<small>'+(e.v==null?'nincs tipp':'tipp: '+esc(e.v))+'</small></button>').join(''):'<p class="lead">Nincs csatlakozott játékos.</p>')+'</div><p class="note">Koppints egy névre a kijelöléshez vagy a kijelölés törléséhez. A kijelöltek a választott pontot kapják.</p><div class="row" style="margin-top:12px"><button class="btn big" id="aw">Pontok jóváírása ▶</button><span class="lead" id="selc">0 kijelölve</span></div></div>';
+const paint=()=>{document.querySelectorAll('.pick').forEach(b=>b.setAttribute('aria-pressed',sel.has(b.dataset.k)?'true':'false'));$('#selc').textContent=sel.size+' kijelölve'};
+document.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{const k=b.dataset.k;sel.has(k)?sel.delete(k):sel.add(k);paint()});
+const actv=()=>{const n=parseFloat($('#act').value);return isNaN(n)?null:n};
+$('#ex').onclick=()=>{const a=actv();if(a==null)return $('#act').focus();sel.clear();list.forEach(e=>{if(e.v===a)sel.add(e.k)});paint()};
+$('#cl').onclick=()=>{const a=actv();if(a==null)return $('#act').focus();const g=list.filter(e=>e.v!=null);if(!g.length)return;const m=Math.min(...g.map(e=>Math.abs(e.v-a)));sel.clear();g.forEach(e=>{if(Math.abs(e.v-a)===m)sel.add(e.k)});paint()};
+$('#aw').onclick=()=>award(actv(),sel,parseInt($('#pts').value,10));if(o.mode==='guess')$('#act').oninput=()=>$('#cl').click();if(o.ans!=null){$('#act').value=o.ans;$('#cl').click()}}
+else{const fin=S.ph==='end',single=QUIZ.length===1,r=ranking(fin?'t':'b'),multi=!fin&&!single;
+const title=fin?'Összesített végeredmény':single?'Végeredmény':esc(QUIZ[S.b].title)+' – eredmények';
+const nb=fin?'':QUIZ[S.b+1]?'<button class="btn big" id="nb">Következő blokk ▶</button>':single?'':'<button class="btn big" id="fe">Összesített végeredmény ▶</button>';
+app.innerHTML=warn+confetti()+'<h1 style="text-align:center;font-size:clamp(32px,5vw,48px)">'+title+'</h1>'+podiumHtml(r)+'<div class="after"><h3>Teljes rangsor</h3>'+(r.length?rankTable(r,multi):'<p class="lead">Nem érkezett válasz.</p>')+'</div><div class="row" style="justify-content:center;margin-top:22px">'+nb+'<button class="btn ghost" id="ng">Új játék</button></div>';
+const x=$('#nb');if(x)x.onclick=()=>startQ(S.b+1,0);const y=$('#fe');if(y)y.onclick=()=>{S.ph='end';push()}}
+const ng=$('#ng');if(ng)ng.onclick=()=>{modal('<h3>Új játékot kezdesz?</h3><p class="lead">A pontszámok nullázódnak, a játékosoknak újra csatlakozniuk kell (a nevük megmarad).</p><div class="row"><button class="btn red" id="y">Igen, új játék</button><button class="btn ghost" id="n">Mégse</button></div>');$('#y').onclick=()=>{modal('');const s=S.seq;S=fresh(s);dbP={};if(db)db.child('players').remove();push()};$('#n').onclick=()=>modal('')};
+const sw=$('#sw');if(sw)sw.onclick=()=>{role='player';clearInterval(tick);lastKey='';renderPlayer()}}
+
+async function hostInit(){role='host';app.innerHTML='<p class="lead">A kvíz betöltése…</p>';
+db.child('players').on('value',s=>{dbP=s.val()||{};if(S?.ph==='lobby')renderHost()});
+try{const snap=await db.child('state').once('value');S=snap.val()}catch(e){S=null}
+if(!S){S=fresh(0);push()}else{S.sc=S.sc||{};S.bp=S.bp||{};seen=S.seq;renderHost();if(S.ph==='q')runTick()}}
+
+/* ---------- játékos ---------- */
+function saveMe(){ls.set('xq-me',me)}
+function sync(){if(db&&me.name&&me.gid)db.child('players/'+cid).set({gid:me.gid,name:me.name,ans:me.ans,ts:now()}).catch(()=>{})}
+function apply(s,fromEmit){if(!s||typeof s.seq!=='number')return;if(S&&s.seq<=seen&&s.gid===S.gid)return;S=s;seen=s.seq;
+if(me.name&&me.gid!==s.gid){me.gid=s.gid;me.ans={};saveMe();sync()}
+if(s.ph==='q'){const o=Q(s.b,s.q);if(o&&loc.qid!==o.id){const rem=fromEmit&&typeof s.rem==='number'?s.rem:Math.max(0,Math.min(o.dur*1000,s.endsAt-now()));loc={qid:o.id,deadline:Date.now()+rem}}}
+if(role==='player')renderPlayer();else if(role==='host'&&fromEmit===undefined)renderHost()}
+function answer(v){const o=Q(S.b,S.q);if(!o||me.ans[o.id]||Date.now()>loc.deadline+500)return;me.ans[o.id]={v,ms:Math.round(Date.now()-(loc.deadline-o.dur*1000))};saveMe();sync();lastKey='';renderPlayer()}
+function renderPlayer(){if(role!=='player')return;const o=S&&(S.ph==='q'||S.ph==='rev'||S.ph==='hands')?Q(S.b,S.q):null;const key=(S?S.ph+'|'+S.gid+'|'+S.seq:'none')+'|'+me.name+'|'+(o&&me.ans[o.id]?1:0);if(key===lastKey)return;lastKey=key;clearInterval(tick);
+let h='';const back=role==='player'&&location.hash==='#mester'?'<p style="margin-top:24px"><button class="btn ghost" id="bk">Vissza a kvízmester nézetre</button></p>':'';
+if(!me.name){h='<h2>Csatlakozás</h2><p class="lead">Írd be a neved – ez jelenik meg a ranglistán.</p><form id="jf"><input class="inp" id="nm" maxlength="24" autocomplete="nickname" placeholder="Neved" required><button class="btn big" style="width:100%">Csatlakozom</button></form>'}
+else if(!S||S.ph==='lobby'){h='<h2>Szia, '+esc(me.name)+'! 🎄</h2><p class="lead">Bent vagy. Várjuk, hogy a kvízmester elindítsa a játékot.</p><p><button class="btn ghost" id="rn">Név módosítása</button></p>'}
+else if(S.ph==='q'){const ans=me.ans[o.id];h='<div class="qhead"><span>'+(S.q+1)+'. kérdés</span><span id="sec"></span></div><div class="bar"><i id="bar"></i></div><h2>'+esc(o.text)+'</h2>';
+if(ans)h+='<p class="res">Válasz elküldve ✔</p><p class="lead">Várjuk a többieket…</p>';
+else if(o.opts)h+='<div class="tiles">'+o.opts.map((t,i)=>{const c=o.type==='tf'?(i?3:1):i;return '<button class="tile t'+c+'" data-i="'+i+'">'+SH[c]+'<span>'+esc(t)+'</span></button>'}).join('')+'</div>';
+else h+='<form id="af"><input class="inp" id="av" '+(o.mode==='guess'?'type="text" autocomplete="off" placeholder="Tipped'+(o.unit?' ('+esc(o.unit)+')':'')+'"':'type="number" min="0" max="999" inputmode="numeric" autocomplete="off" placeholder="Tipped: hány kéz?"')+'><button class="btn big" style="width:100%">Küldés</button></form>'}
+else if(S.ph==='hands'){const a=me.ans[o.id];h='<h2>'+esc(o.text)+'</h2><p class="res">'+(o.mode==='guess'?'Mindjárt kiderül…':'Kézfeltartás!')+'</p><p class="lead">'+(o.mode==='guess'?'':'Ha igaz rád, emeld fel a kezed. ')+'A tipped: <b>'+(a?esc(a.v):'nem küldtél')+'</b></p>'}
+else if(S.ph==='rev'){const r=S.sc?.[cid],rk=rankOf(cid);const ok=r?.ok===1;h='<p class="res '+(ok?'ok':'no')+'">'+(ok?(o.opts?'Helyes! +':'Eltaláltad! +')+r.g:r?.ok===0?'Most nem talált':'Nem érkezett válasz')+'</p>'+(o.opts?'<p class="lead">Helyes válasz: <b>'+esc(o.opts[o.ok])+'</b></p>':'<p class="lead">'+(o.mode==='guess'?'Helyes válasz: ':'Felemelt kezek: ')+'<b>'+esc(S.act??'–')+(o.unit&&S.act!=null?' '+esc(o.unit):'')+'</b> · a tipped: <b>'+esc(me.ans[o.id]?.v??'–')+'</b></p>')+'<p class="lead">Összesen <b>'+(r?.t||0)+'</b> pont'+(rk.i?' · '+rk.i+'. hely ('+rk.n+' játékosból)':'')+'</p>'+(o.fact?'<div class="fact"><b>Tudtad?</b> '+esc(o.fact)+'</div>':'')}
+else{const fin=S.ph==='end',r=ranking(fin?'t':'b'),i=r.findIndex(e=>e.k===cid),e=r[i];h='<h2>'+(fin?'Összesített végeredmény':'Eredményhirdetés')+'</h2><p class="lead pwait">Figyeld a kivetítőt…</p><div class="pres"><p class="res">'+(i>=0?(i+1)+'. hely':'–')+'</p><p class="lead">'+(e?e.p:0)+' pont · '+r.length+' játékosból'+(i>=0&&i<3?' · <b style="color:var(--gold)">Dobogós vagy!</b>':'')+'</p>'+rankTable(r.slice(0,10),false)+'</div>'}
+app.innerHTML='<div class="pl">'+h+back+'</div>';
+const jf=$('#jf');if(jf){$('#nm').value=ls.get('xq-name')||'';jf.onsubmit=e=>{e.preventDefault();const v=$('#nm').value.trim().slice(0,24);if(!v)return;ls.set('xq-name',v);me={name:v,gid:S?S.gid:null,ans:{}};saveMe();sync();lastKey='';renderPlayer()}}
+const rn=$('#rn');if(rn)rn.onclick=()=>{me.name='';saveMe();lastKey='';renderPlayer()};
+document.querySelectorAll('.pl .tile').forEach(b=>b.onclick=()=>answer(+b.dataset.i));
+const af=$('#af');if(af){$('#av').focus();af.onsubmit=e=>{e.preventDefault();const n=parseFloat($('#av').value.replace(',','.').replace(/[^0-9.\-]/g,''));if(!isNaN(n))answer(n)}}
+const bk=$('#bk');if(bk)bk.onclick=()=>{role='host';renderHost();if(S?.ph==='q')runTick()};
+if(S&&S.ph==='q'&&o&&!me.ans[o.id]){const D=o.dur*1000;tick=setInterval(()=>{const left=Math.max(0,loc.deadline-Date.now());const b=$('#bar'),s=$('#sec');if(b)b.style.width=(left/D*100)+'%';if(s)s.textContent=Math.ceil(left/1000)+' mp';if(!left){clearInterval(tick);document.querySelectorAll('.pl .tile,.pl form button').forEach(x=>x.disabled=true)}},150)}}
+
+async function playerInit(){role='player';renderPlayer();
+db.child('state').on('value',s=>apply(s.val()));
+if(me.name){try{const s=await db.child('players/'+cid).once('value');const d=s.val();if(d&&d.gid===me.gid)me.ans=Object.assign({},d.ans||{},me.ans)}catch(e){}}
+sync()}
+
+/* ---------- indulás ---------- */
+(async()=>{
+try{firebase.initializeApp({apiKey:'none',projectId:'et-karacsonyi-kviz',databaseURL:'https://et-karacsonyi-kviz-default-rtdb.europe-west1.firebasedatabase.app'});db=firebase.database().ref('kviz')}catch(e){app.innerHTML='<div class="pl"><h2>Nem sikerült csatlakozni</h2><p class="lead">Ellenőrizd az internetkapcsolatot, és töltsd újra az oldalt.</p></div>';return}
+firebase.database().ref('.info/serverTimeOffset').on('value',s=>{off=s.val()||0});
+firebase.database().ref('.info/connected').on('value',s=>setStatus(s.val()?'Élő kapcsolat':'Kapcsolódás…',!!s.val()));
+cid=ls.get('xq-cid')||(()=>{const r='g'+rid();ls.set('xq-cid',r);return r})();
+if(location.hash==='#mester')hostInit();else playerInit();
+})();
+}
+</script>
+</body>
+</html>
