@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Karácsonyi kvíz</title>
-<meta name="claude:search" content="Kahoot-szerű, többszereplős karácsonyi kvízjáték kollégáknak. A kvízmester kivetíti a kérdéseket, a játékosok a telefonjukon beírják a nevüket, és időre válaszolnak feleletválasztós, igaz–hamis és tippelős kérdésekre. Gyorsaságért több pont jár, minden kérdés után ranglista és egy karácsonyi érdekesség jelenik meg. Sötétzöld, fenyőfás, karácsonyi hangulatú felület.">
 <style>
 /* VOICE: vidám irodai partijáték, nagy betűk, gyors olvashatóság kivetítőn és telefonon
    IDEA: kvízműsor-stúdió egy karácsonyfa alatt; a csatlakozók díszgömbként kerülnek a fára
@@ -157,15 +156,13 @@ const QUIZ=[{title:'1. blokk · ELTE PPK Életvezetési Tanácsadó',qs:[
 const SH=['<svg viewBox="0 0 34 34"><polygon points="17,2 21,13 32,13 23,20 26,31 17,24 8,31 11,20 2,13 13,13" fill="currentColor"/></svg>','<svg viewBox="0 0 34 34"><polygon points="17,3 31,30 3,30" fill="currentColor"/></svg>','<svg viewBox="0 0 34 34"><circle cx="17" cy="18" r="13" fill="currentColor"/><rect x="14" y="2" width="6" height="5" fill="currentColor"/></svg>','<svg viewBox="0 0 34 34"><polygon points="17,2 32,17 17,32 2,17" fill="currentColor"/></svg>'];
 const $=s=>document.querySelector(s),app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const norm=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
-function lev(a,b){const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]}
-function correct(q,v){if(q.type!=='text')return v===q.ok;const n=norm(v);if(!n)return false;if(q.num)return n===norm(q.acc[0]);return q.acc.some(a=>{const x=norm(a);return n===x||(x.length>=4&&n.startsWith(x))||(x.length>=5&&lev(n.slice(0,x.length+1),x)<=1)})}
+function correct(q,v){return v===q.ok}
 const Q=(b,q)=>QUIZ[b]?.qs[q];
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const rid=()=>Math.random().toString(36).slice(2,10);
 
-let db=null,room=null,cid=null,owner=false,role=null,off=0;const now=()=>Date.now()+off;
-let S=null,seen=-1,dbP={},peerP={},wq=Promise.resolve(),tick=null,lastKey='';
+let db=null,cid=null,role=null,off=0;const now=()=>Date.now()+off;
+let S=null,seen=-1,dbP={},tick=null,lastKey='';
 let me=ls.get('xq-me')||{name:'',gid:null,ans:{}};
 let loc={qid:null,deadline:0};
 
@@ -179,12 +176,12 @@ function board(n){return '<ol class="lb">'+rankOf('').arr.slice(0,n).map(([k,v],
 function ranking(by){return Object.entries(S?.sc||{}).map(([k,v])=>({k,n:v.n||'Játékos',p:by==='b'?(S.bp?.[k]||0):v.t,t:v.t})).sort((a,b)=>b.p-a.p)}
 function podiumHtml(r){const H=['62%','46%','34%'],D=[4.2,2.4,0.8],C=['gold','silver','bronze'];return '<div class="pod">'+[1,0,2].map(i=>{const e=r[i];if(!e)return '<div class="pc"></div>';return '<div class="pc" style="--d:'+D[i]+'s"><div class="pn"><b>'+esc(e.n)+'</b><span>'+e.p+' pont</span></div><div class="pcol '+C[i]+'" style="height:'+H[i]+'">'+(i+1)+'</div></div>'}).join('')+'</div>'}
 function confetti(){const c=['#d7263d','#f2c14e','#9fd6f0','#f6f4ee','#5fd38a'];let s='<div class="conf" aria-hidden="true">';for(let i=0;i<46;i++)s+='<i style="left:'+(Math.random()*100).toFixed(1)+'%;background:'+c[i%5]+';animation-delay:'+(4.6+Math.random()*1.6).toFixed(2)+'s;animation-duration:'+(2.6+Math.random()*2).toFixed(2)+'s"></i>';return s+'</div>'}
-function rankTable(r,multi){return '<ol class="lb">'+r.map((e,i)=>'<li><i>'+(i+1)+'.</i><span>'+esc(e.n)+'</span>'+(multi?'<em>összesen '+e.t+'</em>':'')+'<b>'+e.p+' pont</b></li>').join('')+'</ol>'}
+const place=(r,i)=>1+r.filter(x=>x.p>r[i].p).length;
+function rankTable(r,multi){return '<ol class="lb">'+r.map((e,i)=>'<li><i>'+place(r,i)+'.</i><span>'+esc(e.n)+'</span>'+(multi?'<em>összesen '+e.t+'</em>':'')+'<b>'+e.p+' pont</b></li>').join('')+'</ol>'}
 
 /* ---------- kvízmester ---------- */
-function players(){const m={};const add=(src)=>{for(const[k,p]of Object.entries(src)){if(!p||p.gid!==S.gid||!p.name)continue;m[k]=m[k]||{n:p.name,ans:{}};Object.assign(m[k].ans,p.ans||{})}};add(dbP);add(peerP);return m}
+function players(){const m={};const add=(src)=>{for(const[k,p]of Object.entries(src)){if(!p||p.gid!==S.gid||!p.name)continue;m[k]=m[k]||{n:p.name,ans:{}};Object.assign(m[k].ans,p.ans||{})}};add(dbP);return m}
 function push(){S.seq=(S.seq||0)+1;seen=S.seq;const copy=JSON.parse(JSON.stringify(S));if(db)db.child('state').set(copy).catch(e=>setStatus('Mentési hiba',false));renderHost()}
-function emitState(){return;const c=JSON.parse(JSON.stringify(S));if(c.ph==='q')c.rem=Math.max(0,c.endsAt-Date.now());let j=JSON.stringify(c);if(j.length>3800){for(const v of Object.values(c.sc||{}))delete v.n;}room.emit('st',c).catch(()=>{})}
 function joinUrl(){return location.href.split('#')[0]}
 function fresh(seq){return {seq:seq||0,gid:rid(),ph:'lobby',b:0,q:0,sc:{}}}
 function startQ(b,q){const o=Q(b,q);if(q===0)S.bp={};S.act=null;S.ph='q';S.b=b;S.q=q;S.dur=o.dur;S.endsAt=now()+o.dur*1000;S.cnt=null;push();runTick()}
@@ -197,7 +194,7 @@ function next(){const blk=QUIZ[S.b];if(S.q+1<blk.qs.length)startQ(S.b,S.q+1);els
 
 function treeSvg(n){let s='<svg class="tree" viewBox="0 0 300 340" role="img" aria-label="Karácsonyfa, minden csatlakozó egy díszgömb"><polygon points="150,40 230,150 70,150" fill="#2e8b57"/><polygon points="150,95 250,225 50,225" fill="#277a4c"/><polygon points="150,160 272,300 28,300" fill="#216b42"/><polygon points="150,40 150,300 28,300 150,160 70,150" fill="#ffffff0d"/><rect x="134" y="300" width="32" height="34" rx="3" fill="#8a5a2b"/><polygon points="150,8 157,28 178,28 161,40 168,60 150,48 132,60 139,40 122,28 143,28" fill="#f2c14e"/>';const cols=['#d7263d','#f2c14e','#9fd6f0','#f6f4ee'];for(let i=0;i<Math.min(n,60);i++){const r=Math.floor(i/7),k=i%7;const y=95+((r*37+k*23)%190);const half=(y-40)*0.44;const x=150+((k*53+r*29)%100-50)/50*half*0.85;s+='<circle cx="'+x.toFixed(1)+'" cy="'+y+'" r="9" fill="'+cols[i%4]+'"/><circle cx="'+(x-3).toFixed(1)+'" cy="'+(y-3)+'" r="2.5" fill="#fff8"/>'}return s+'</svg>'}
 
-function renderHost(){if(role!=='host'||!S)return;const P=players(),n=Object.keys(P).length;const warn='';const _w='<div class="warn">Az adatbázis nem érhető el ezen a nézeten, így a játékosok válaszai nem menthetők.</div>';
+function renderHost(){if(role!=='host'||!S)return;const P=players(),n=Object.keys(P).length;const warn='';
 if(S.ph==='lobby'){app.innerHTML=warn+'<section class="hero"><div><h1>Karácsonyi kvíz</h1><ol class="steps"><li><span>1</span>Nyisd meg ugyanezt az oldalt a telefonodon.</li><li><span>2</span>Írd be a neved, és csatlakozz.</li><li><span>3</span>Gyorsan válaszolj: a gyorsaság több pontot ér!</li></ol><div class="row" style="align-items:center;gap:18px;margin-bottom:16px"><div id="qr" style="background:#fff;padding:8px;border-radius:12px;line-height:0"></div><div><p class="note" style="margin:0">Csatlakozás:</p><p style="margin:0;font-size:20px;font-weight:700;overflow-wrap:anywhere">'+esc(joinUrl())+'</p></div></div><div class="row"><span class="cnt">'+n+'</span><span class="lead">játékos csatlakozott</span></div><div class="chips">'+Object.values(P).map(p=>'<span class="chip">'+esc(p.n)+'</span>').join('')+'</div><div class="row" style="margin-top:22px"><button class="btn big" id="go">Indítás ▶</button><button class="btn ghost" id="ng">Új játék</button><button class="btn ghost" id="sw">Játékos nézet</button></div><p class="note">'+QUIZ.map(b=>esc(b.title)+' · '+b.qs.length+' kérdés').join('<br>')+'</p></div>'+treeSvg(n)+'</section>';$('#go').onclick=()=>startQ(0,0);try{new QRCode($('#qr'),{text:joinUrl(),width:150,height:150})}catch(e){$('#qr').remove()}}
 else if(S.ph==='q'||S.ph==='rev'){const o=Q(S.b,S.q),rv=S.ph==='rev',tot=QUIZ[S.b].qs.length;let body;
 if(o.opts)body='<div class="tiles">'+o.opts.map((t,i)=>{const c=o.type==='tf'?(i?3:1):i;return '<div class="tile t'+c+(rv?(i===o.ok?' win':' dim'):'')+'">'+SH[c]+'<span>'+esc(t)+'</span>'+(rv?'<span class="n">'+(S.cnt?.[i]||0)+'</span>':'')+'</div>'}).join('')+'</div>';
@@ -243,12 +240,12 @@ else if(o.opts)h+='<div class="tiles">'+o.opts.map((t,i)=>{const c=o.type==='tf'
 else h+='<form id="af"><input class="inp" id="av" '+(o.mode==='guess'?'type="text" autocomplete="off" placeholder="Tipped'+(o.unit?' ('+esc(o.unit)+')':'')+'"':'type="number" min="0" max="999" inputmode="numeric" autocomplete="off" placeholder="Tipped: hány kéz?"')+'><button class="btn big" style="width:100%">Küldés</button></form>'}
 else if(S.ph==='hands'){const a=me.ans[o.id];h='<h2>'+esc(o.text)+'</h2><p class="res">'+(o.mode==='guess'?'Mindjárt kiderül…':'Kézfeltartás!')+'</p><p class="lead">'+(o.mode==='guess'?'':'Ha igaz rád, emeld fel a kezed. ')+'A tipped: <b>'+(a?esc(a.v):'nem küldtél')+'</b></p>'}
 else if(S.ph==='rev'){const r=S.sc?.[cid],rk=rankOf(cid);const ok=r?.ok===1;h='<p class="res '+(ok?'ok':'no')+'">'+(ok?(o.opts?'Helyes! +':'Eltaláltad! +')+r.g:r?.ok===0?'Most nem talált':'Nem érkezett válasz')+'</p>'+(o.opts?'<p class="lead">Helyes válasz: <b>'+esc(o.opts[o.ok])+'</b></p>':'<p class="lead">'+(o.mode==='guess'?'Helyes válasz: ':'Felemelt kezek: ')+'<b>'+esc(S.act??'–')+(o.unit&&S.act!=null?' '+esc(o.unit):'')+'</b> · a tipped: <b>'+esc(me.ans[o.id]?.v??'–')+'</b></p>')+'<p class="lead">Összesen <b>'+(r?.t||0)+'</b> pont'+(rk.i?' · '+rk.i+'. hely ('+rk.n+' játékosból)':'')+'</p>'+(o.fact?'<div class="fact"><b>Tudtad?</b> '+esc(o.fact)+'</div>':'')}
-else{const fin=S.ph==='end',r=ranking(fin?'t':'b'),i=r.findIndex(e=>e.k===cid),e=r[i];h='<h2>'+(fin?'Összesített végeredmény':'Eredményhirdetés')+'</h2><p class="lead pwait">Figyeld a kivetítőt…</p><div class="pres"><p class="res">'+(i>=0?(i+1)+'. hely':'–')+'</p><p class="lead">'+(e?e.p:0)+' pont · '+r.length+' játékosból'+(i>=0&&i<3?' · <b style="color:var(--gold)">Dobogós vagy!</b>':'')+'</p>'+rankTable(r.slice(0,10),false)+'</div>'}
+else{const fin=S.ph==='end',r=ranking(fin?'t':'b'),i=r.findIndex(e=>e.k===cid),e=r[i];h='<h2>'+(fin?'Összesített végeredmény':'Eredményhirdetés')+'</h2><p class="lead pwait">Figyeld a kivetítőt…</p><div class="pres"><p class="res">'+(i>=0?place(r,i)+'. hely':'–')+'</p><p class="lead">'+(e?e.p:0)+' pont · '+r.length+' játékosból'+(i>=0&&place(r,i)<=3?' · <b style="color:var(--gold)">Dobogós vagy!</b>':'')+'</p>'+rankTable(r.slice(0,10),false)+'</div>'}
 app.innerHTML='<div class="pl">'+h+back+'</div>';
 const jf=$('#jf');if(jf){$('#nm').value=ls.get('xq-name')||'';jf.onsubmit=e=>{e.preventDefault();const v=$('#nm').value.trim().slice(0,24);if(!v)return;ls.set('xq-name',v);me={name:v,gid:S?S.gid:null,ans:{}};saveMe();sync();lastKey='';renderPlayer()}}
 const rn=$('#rn');if(rn)rn.onclick=()=>{me.name='';saveMe();lastKey='';renderPlayer()};
 document.querySelectorAll('.pl .tile').forEach(b=>b.onclick=()=>answer(+b.dataset.i));
-const af=$('#af');if(af){$('#av').focus();af.onsubmit=e=>{e.preventDefault();const n=parseFloat($('#av').value.replace(',','.').replace(/[^0-9.\-]/g,''));if(!isNaN(n))answer(n)}}
+const af=$('#af');if(af){$('#av').focus();af.onsubmit=e=>{e.preventDefault();const n=parseFloat($('#av').value.replace(/[\u2212\u2013\u2012]/g,'-').replace(',','.').replace(/[^0-9.\-]/g,''));if(!isNaN(n))answer(n)}}
 const bk=$('#bk');if(bk)bk.onclick=()=>{role='host';renderHost();if(S?.ph==='q')runTick()};
 if(S&&S.ph==='q'&&o&&!me.ans[o.id]){const D=o.dur*1000;tick=setInterval(()=>{const left=Math.max(0,loc.deadline-Date.now());const b=$('#bar'),s=$('#sec');if(b)b.style.width=(left/D*100)+'%';if(s)s.textContent=Math.ceil(left/1000)+' mp';if(!left){clearInterval(tick);document.querySelectorAll('.pl .tile,.pl form button').forEach(x=>x.disabled=true)}},150)}}
 
